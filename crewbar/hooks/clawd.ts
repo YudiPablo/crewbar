@@ -3,10 +3,29 @@ import { PROPS, SPRITES } from './sprites.ts'
 export const VARIANTS = ['look', 'sparkle', 'alert', 'squint', 'mug'] as const
 export type Variant = (typeof VARIANTS)[number]
 
+// Purple for Opus and Fable, yellow for Sonnet, orange for Haiku; any other or unknown model is neutral gray.
 export const colorsOf = (model: string): [string, string] => {
   if (/opus|fable/i.test(model)) return ['#8b6fd6', '#7358bd']
   if (/sonnet/i.test(model)) return ['#e8b93c', '#cf9f24']
-  return ['#d97757', '#c26a4f']
+  if (/haiku/i.test(model)) return ['#d97757', '#c26a4f']
+  return ['#8a8a85', '#6f6e69']
+}
+
+// Coffee is for code only: an edit or a write of a source file.
+export const CODE = /\.(tsx?|jsx?|mjs|cjs|py|ipynb|java|kt|c|h|cc|cpp|hpp|cs|go|rs|rb|php|swift|dart|lua|r|scala|sh|bash|ps1|bat|sql|html?|css|scss|sass|less|vue|svelte|ino)$/i
+export const EDITS = /^(Edit|Write|NotebookEdit|MultiEdit)$/
+
+export const pathOf = (input: object): string => {
+  const { file_path, notebook_path } = input as { file_path?: unknown; notebook_path?: unknown }
+  return String(file_path ?? notebook_path ?? '')
+}
+
+// The pose follows what the agent is doing, never its colour. Tool names are matched whole, so "Explanation" is not a plan.
+export const poseOf = (tool: string, path: string): Variant => {
+  if (EDITS.test(tool)) return CODE.test(path) ? 'mug' : 'look'
+  if (/^(enter|exit)planmode$|^todo(write|read)?$|^task(create|update)$/i.test(tool)) return 'sparkle'
+  if (tool === 'AskUserQuestion') return 'alert'
+  return 'look'
 }
 
 type Frame = keyof typeof SPRITES
@@ -138,7 +157,7 @@ export const stripSvg = (cards: readonly StripCard[], width: number, nowMs: numb
     const layers = layersOf(card, symbols)
     const w = isRolling ? natural : Math.max(natural, share)
     const inset = Math.round((w - natural) / 2 / PIXEL) * PIXEL
-    const out = `<g transform="translate(${x} 0)"><rect class="k" x=".5" y=".5" width="${w - 1}" height="${HEIGHT - 1}" rx="7"/><g transform="translate(${inset} 0)"><g transform="translate(${PAD} 1.68) scale(${CELL})" shape-rendering="crispEdges">${layers.join('')}</g><text x="${textX}" y="${HEIGHT / 2}" dominant-baseline="central" textLength="${length}" lengthAdjust="spacingAndGlyphs">${xml(label)}</text></g></g>`
+    const out = `<g transform="translate(${x} 0)"><rect class="k" x=".5" y=".5" width="${w - 1}" height="${HEIGHT - 1}" rx="7"/><g transform="translate(${inset} 0)"><g transform="translate(${PAD} 1.68) scale(${CELL})" shape-rendering="crispEdges">${layers.join('')}</g><text x="${textX}" y="${HEIGHT / 2}" dominant-baseline="central" textLength="${length}" lengthAdjust="spacing">${xml(label)}</text></g></g>`
     x += w + GAP
     return out
   })
@@ -152,6 +171,6 @@ export const stripSvg = (cards: readonly StripCard[], width: number, nowMs: numb
 
   return {
     isRolling,
-    source: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}" viewBox="0 0 ${width} ${HEIGHT}"><style>@keyframes r{to{transform:translateX(-${x}px)}}.r{animation:r ${seconds.toFixed(2)}s steps(${steps}) infinite;animation-delay:-${((nowMs / 1000) % seconds).toFixed(2)}s}.k{fill:none;stroke:#8884}text{font:9.1px system-ui,sans-serif;fill:#8f8d86}</style><defs>${[...symbols.values()].join('')}</defs>${rolling}</svg>`,
+    source: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}" viewBox="0 0 ${width} ${HEIGHT}"><style>@keyframes r{to{transform:translateX(-${x}px)}}.r{animation:r ${seconds.toFixed(2)}s steps(${steps}) infinite;animation-delay:-${((nowMs / 1000) % seconds).toFixed(2)}s}.k{fill:none;stroke:#7d7b74}text{font:9.1px system-ui,sans-serif;fill:#3f3e3a}@media (prefers-color-scheme:dark){.k{stroke:#8f8d86}text{fill:#d6d4cc}}</style><defs>${[...symbols.values()].join('')}</defs>${rolling}</svg>`,
   }
 }

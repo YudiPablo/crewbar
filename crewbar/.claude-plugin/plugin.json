@@ -1,10 +1,11 @@
 {
   "name": "crewbar",
   "version": "1.0.0",
-  "description": "Live visual monitor for Claude Code subagents: a progress bar above the prompt with one animated pixel character per parallel agent, colored by model",
+  "description": "Live visual monitor for Claude Code subagents: a status bar above the prompt with one animated pixel character per parallel agent, colored by model",
   "author": { "name": "YudiPablo" },
+  "homepage": "https://github.com/YudiPablo/crewbar#readme",
   "repository": "https://github.com/YudiPablo/crewbar",
   "license": "MIT",
-  "keywords": ["claude-code", "plugin", "subagents", "parallel-agents", "agent-monitor", "progress-bar", "visualization"],
+  "keywords": ["claude-code", "plugin", "subagents", "parallel-agents", "agent-monitor", "status-bar", "visualization"],
   "types": "./types/index.d.ts"
 }

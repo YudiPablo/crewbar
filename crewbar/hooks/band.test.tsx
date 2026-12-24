@@ -63,6 +63,18 @@ test('a label keeps no control characters and cuts no surrogate pair', async ($,
   expect(svg).toContain('🙂')
 })
 
+test('agents past the shown ones are counted, not silently dropped', async ($, on) => {
+  on('tool.call', () => ({ result: {} }))
+  on('clock.now', () => ({ value: 1000 }))
+  for (let i = 1; i <= 10; i++) {
+    await $.tool.call({ tool: 'Bash', command: 'ls', agentId: `a${i}` } as never)
+  }
+  const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' } as never)
+  // Ten agents: seven drawn and one card for the other three.
+  expect((await terminal.find({ type: 'Text', text: /more/ }))?.text).toContain('+3 more')
+  await terminal.unmount()
+})
+
 test('a bar failure never blocks, repeats or alters a tool call', async ($, on) => {
   let calls = 0
   on('tool.call', () => {
