@@ -2,6 +2,10 @@
 
 **See your agents work.** A live bar above the Claude Code prompt that shows what every parallel agent is doing, with an animated pixel character for each one.
 
+![crewbar: live bar showing parallel Claude Code agents (simulation)](../docs/demo.gif)
+
+crewbar is a Claude Code mod (a plugin with hooks) that acts as a visual monitor for subagents. When Claude delegates work to several agents at once, it draws a progress bar above the prompt with one card per agent: a pixel character, the agent's current task and its status. Each character's color shows the model it runs on, and its pose shows what it is doing, so you can follow parallel agent work at a glance.
+
 ## Colors
 
 The color tells you which model is running each agent, so you can see at a glance where the heavier (and usually more expensive) models are working.
