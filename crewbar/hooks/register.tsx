@@ -11,21 +11,21 @@ const MAIN = 'main'
 const MAX_AGENTS = 8
 
 const LABELS: Record<string, string> = {
-  Read: 'Lendo arquivo',
-  Edit: 'Editando código',
-  Write: 'Escrevendo arquivo',
-  Bash: 'Rodando comando',
-  PowerShell: 'Rodando comando',
-  Grep: 'Buscando no código',
-  Glob: 'Procurando arquivos',
-  WebSearch: 'Pesquisando na web',
-  WebFetch: 'Lendo página',
-  Agent: 'Delegando tarefa',
-  Skill: 'Usando skill',
+  Read: 'Reading file',
+  Edit: 'Editing code',
+  Write: 'Writing file',
+  Bash: 'Running command',
+  PowerShell: 'Running command',
+  Grep: 'Searching code',
+  Glob: 'Finding files',
+  WebSearch: 'Searching the web',
+  WebFetch: 'Reading page',
+  Agent: 'Delegating task',
+  Skill: 'Using skill',
 }
 
 const labelOf = (tool: string): string =>
-  LABELS[tool] ?? (tool.startsWith('mcp__') ? 'Usando conector' : `Usando ${tool}`)
+  LABELS[tool] ?? (tool.startsWith('mcp__') ? 'Using connector' : `Using ${tool}`)
 
 // Coffee is for code only: an edit or a write of a source file.
 const CODE = /\.(tsx?|jsx?|mjs|cjs|py|ipynb|java|kt|c|h|cc|cpp|hpp|cs|go|rs|rb|php|swift|dart|lua|r|scala|sh|bash|ps1|bat|sql|html?|css|scss|sass|less|vue|svelte|ino)$/i
@@ -86,7 +86,7 @@ export const register: Register = on => {
   on('turn.start', async ($, e, next) => {
     const id = e.agentId ?? MAIN
     await bar(async () => {
-      const label = names.get(id) ?? 'Pensando'
+      const label = names.get(id) ?? 'Thinking'
       const model = e.agentId === undefined ? await $.session.model() : models.get(id)
       await update($, cards, list => cap(put(list, id, label, 'look', model)))
     })
@@ -116,7 +116,7 @@ export const register: Register = on => {
     const name = names.get(id)
     const path = pathOf(e)
     // Editing something that is not code is not called coding.
-    const action = EDITS.test(e.tool) && !CODE.test(path) ? 'Editando arquivo' : labelOf(e.tool)
+    const action = EDITS.test(e.tool) && !CODE.test(path) ? 'Editing file' : labelOf(e.tool)
     const label = name === undefined ? action : `${name}: ${action}`
     await bar(() => update($, cards, list => cap(put(list, id, label, poseOf(e.tool, path), models.get(id)))))
 
@@ -124,7 +124,7 @@ export const register: Register = on => {
 
     // Something went wrong: the agent has found something that matters.
     if (result.deny !== undefined || ('isError' in result && result.isError)) {
-      const problem = name === undefined ? 'Atenção: falha' : `${name}: atenção`
+      const problem = name === undefined ? 'Attention: failed' : `${name}: attention`
       await bar(() => update($, cards, list => cap(put(list, id, problem, 'alert', models.get(id)))))
     }
 
@@ -146,7 +146,7 @@ export const register: Register = on => {
 
       if (pose !== undefined && pose !== shown) {
         shown = pose
-        const action = pose === 'squint' ? 'Digitando resposta' : 'Planejando'
+        const action = pose === 'squint' ? 'Writing answer' : 'Planning'
         const name = names.get(id)
         const label = name === undefined ? action : `${name}: ${action}`
         // An alert stays up until the next action.

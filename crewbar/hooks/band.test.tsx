@@ -21,7 +21,7 @@ test('bars show only once an agent works in parallel', async ($, on) => {
   await $.tool.call({ tool: 'Bash', command: 'ls', agentId: 'a1' } as never)
 
   const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' } as never)
-  expect((await terminal.find({ type: 'Text', text: /Rodando/ }))?.text).toContain('Rodando comando')
+  expect((await terminal.find({ type: 'Text', text: /Running/ }))?.text).toContain('Running command')
   await terminal.unmount()
 
   const desktop = await $.ui.mount({ ...BAND, surface: 'desktop' } as never)
