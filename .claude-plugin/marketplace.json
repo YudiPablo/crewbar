@@ -1,0 +1,8 @@
+{
+  "name": "crewbar",
+  "description": "See your agents work",
+  "owner": { "name": "YudiPablo" },
+  "plugins": [
+    { "name": "crewbar", "source": "./crewbar", "description": "A live bar showing what every parallel agent is doing" }
+  ]
+}

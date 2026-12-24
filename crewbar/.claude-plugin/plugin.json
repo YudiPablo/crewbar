@@ -1,0 +1,9 @@
+{
+  "name": "crewbar",
+  "version": "1.0.0",
+  "description": "See what your parallel agents are doing, live, above the prompt",
+  "author": { "name": "YudiPablo" },
+  "repository": "https://github.com/YudiPablo/crewbar",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
