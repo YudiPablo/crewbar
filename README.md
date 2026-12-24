@@ -43,5 +43,3 @@ Restart Claude Code after installing.
 ## License
 
 MIT (code only).
-
----
