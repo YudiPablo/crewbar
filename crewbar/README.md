@@ -2,17 +2,27 @@
 
 **See your agents work.** A live bar above the Claude Code prompt that shows what every parallel agent is doing, with an animated pixel character for each one.
 
-## What you see
+## Colors
 
-| Agent activity | Animation |
-|---|---|
-| Reading, searching, running commands | looks around and blinks |
-| Editing code | drinks coffee |
-| Planning or thinking hard | stars |
-| Writing the answer | squints |
-| Something failed | "!" |
+The color tells you which model is running each agent, so you can see at a glance where the heavier (and usually more expensive) models are working.
 
-The character color shows the model: purple for Opus and Fable, yellow for Sonnet, orange for the others. The bar appears only when agents work in parallel.
+| Color | Model | Why it matters |
+|---|---|---|
+| Purple | Opus, Fable | The most capable models, usually on the hardest tasks |
+| Yellow | Sonnet | The balance between capability and speed |
+| Orange | Haiku and any other model | Typically light, fast tasks |
+
+## Animations
+
+The animation tells you what the agent is doing right now. It depends on the activity, never on the color. Characters blink and glance around so you can tell the bar is alive.
+
+| Animation | When it appears | Why |
+|---|---|---|
+| Looking around | Reading, searching, running commands and other tools, or editing non-code files | The agent is exploring or working |
+| Coffee | Editing or writing a source code file | Coding time |
+| Stars | Long thinking, updating a plan or to-do list, or a planning agent | Ideas are forming |
+| Squint | Writing its answer | Focused on the words |
+| "!" | A tool call failed or was denied, or the agent is asking you a question | Something may need your attention |
 
 ## Install
 
