@@ -2,9 +2,11 @@
 
 When Claude Code runs subagents, it is hard to tell what each one is doing, so crewbar shows every running agent in a live status bar above the prompt, with an animated pixel character per agent.
 
-![Two Claude Code agents in the crewbar, one editing code and one searching the web](docs/two-agents.gif)
+[![Example video (simulation): crewbar in use, its light mode, animations and colors](docs/crewbar-demo.gif)](docs/crewbar-demo.mp4)
 
-crewbar is a Claude Code mod (a plugin with hooks) that draws one card per running agent: a pixel character, the agent's task and what it is doing now. The color shows the model each agent runs on, and the pose shows its activity, so you can follow agent work at a glance. The gif above is a simulation made with the mod's own renderer.
+*Example video (a simulation). Click it for the MP4.*
+
+crewbar is a Claude Code mod (a plugin with hooks) that draws one card per running agent: a pixel character, the agent's task and what it is doing now. The color shows the model each agent runs on, and the pose shows its activity, so you can follow agent work at a glance. The video above is a simulation made with the mod's own renderer.
 
 ## Requirements
 
@@ -39,6 +41,10 @@ Restart Claude Code after installing.
 Restart Claude Code afterwards.
 
 ## More demos
+
+### Two agents in parallel
+
+![Two Claude Code agents in the crewbar, one editing code and one searching the web](docs/two-agents.gif)
 
 ### Many agents: the row scrolls
 
@@ -112,4 +118,4 @@ claude plugin test crewbar
 
 ## License
 
-The code is under the MIT license (see [LICENSE](LICENSE)). The character art and the demo gifs are not covered by it; see [ASSETS.md](ASSETS.md).
+The code is under the MIT license (see [LICENSE](LICENSE)). The character art and the demo gifs and video are not covered by it; see [ASSETS.md](ASSETS.md).
