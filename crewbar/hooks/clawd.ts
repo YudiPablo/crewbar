@@ -3,13 +3,43 @@ import { PROPS, SPRITES } from './sprites.ts'
 export const VARIANTS = ['look', 'sparkle', 'alert', 'squint', 'mug'] as const
 export type Variant = (typeof VARIANTS)[number]
 
+// One body colour per model family, each with its own dark-mode and light-mode values. Light values are darker,
+// so the body keeps at least 3:1 contrast on a white background; dark values are the original palette.
+export const PALETTES = {
+  purple: { dark: ['#8b6fd6', '#7358bd'], light: ['#6d4fc2', '#5a3fa6'] },
+  yellow: { dark: ['#e8b93c', '#cf9f24'], light: ['#b07d10', '#93640b'] },
+  orange: { dark: ['#d97757', '#c26a4f'], light: ['#c2502a', '#a4411f'] },
+  gray: { dark: ['#8a8a85', '#6f6e69'], light: ['#6f6e69', '#5a5954'] },
+} as const
+export type Palette = keyof typeof PALETTES
+
 // Purple for Opus and Fable, yellow for Sonnet, orange for Haiku; any other or unknown model is neutral gray.
-export const colorsOf = (model: string): [string, string] => {
-  if (/opus|fable/i.test(model)) return ['#8b6fd6', '#7358bd']
-  if (/sonnet/i.test(model)) return ['#e8b93c', '#cf9f24']
-  if (/haiku/i.test(model)) return ['#d97757', '#c26a4f']
-  return ['#8a8a85', '#6f6e69']
+export const paletteOf = (model: string): Palette => {
+  if (/opus|fable/i.test(model)) return 'purple'
+  if (/sonnet/i.test(model)) return 'yellow'
+  if (/haiku/i.test(model)) return 'orange'
+  return 'gray'
 }
+
+// The dark-mode body and shade of a model.
+export const colorsOf = (model: string): [string, string] => [...PALETTES[paletteOf(model)].dark]
+
+// Everything that is not a body: eyes, the mug, the stars, the "!", the text and the card border, per mode.
+// The mode follows the system's prefers-color-scheme; the sprites reach these colours through classes.
+export const INK = {
+  light: { k: '#7d7b74', text: '#3f3e3a', e: '#1f1e1b', mg: '#7d7b74', mh: '#ffffff', sp: '#0969da', alert: '#c2410c' },
+  dark: { k: '#8f8d86', text: '#d6d4cc', e: '#000000', mg: '#b0aea5', mh: '#ffffff', sp: '#0091ff', alert: '#ffffff' },
+} as const
+
+// The class rules for one mode: the border, the text, each body and each ink.
+const rules = (mode: 'light' | 'dark'): string => {
+  const ink = INK[mode]
+  const bodies = (Object.keys(PALETTES) as Palette[]).map(name => `.b-${name}{fill:${PALETTES[name][mode][0]}}`).join('')
+  return `${bodies}.e{fill:${ink.e}}.mg{fill:${ink.mg}}.mh{fill:${ink.mh}}.sp{fill:${ink.sp}}.alert{fill:${ink.alert}}`
+}
+
+// Recolours a sprite's fill by replacing the literal colour attribute with a class.
+const paint = (s: string, from: string, cls: string): string => s.replaceAll(`fill="${from}"`, `class="${cls}"`)
 
 // Coffee is for code only: an edit or a write of a source file.
 export const CODE = /\.(tsx?|jsx?|mjs|cjs|py|ipynb|java|kt|c|h|cc|cpp|hpp|cs|go|rs|rb|php|swift|dart|lua|r|scala|sh|bash|ps1|bat|sql|html?|css|scss|sass|less|vue|svelte|ino)$/i
@@ -98,19 +128,20 @@ const propsOf = (variant: Variant): string[] => {
   // Stars pop up one after another, smallest to largest; then all go and it starts over.
   if (variant === 'sparkle') {
     return PROPS.sparkle.map(
-      (star, i) => `<g transform="translate(0 1)" opacity="0">${star}${loop('opacity', [[0, '0'], [0.35 * (i + 1), '1']], 2.4)}</g>`,
+      (star, i) => `<g transform="translate(0 1)" opacity="0">${paint(star, '#0091ff', 'sp')}${loop('opacity', [[0, '0'], [0.35 * (i + 1), '1']], 2.4)}</g>`,
     )
   }
   // The dot first, then the bar.
   if (variant === 'alert') {
     return PROPS.alert.map(
-      (part, i) => `<g opacity="0">${part}${loop('opacity', [[0, '0'], [0.25 + 0.4 * i, '1']], 2)}</g>`,
+      (part, i) => `<g opacity="0">${paint(part, '#fff', 'alert')}${loop('opacity', [[0, '0'], [0.25 + 0.4 * i, '1']], 2)}</g>`,
     )
   }
   // A sip: the mug comes two cells in, stays, and goes back.
   if (variant === 'mug') {
     const sip: [number, string][] = [[0, '0 0'], [1.6, '-1 0'], [1.75, '-2 -1'], [2.75, '-1 0'], [2.9, '0 0']]
-    return [`<g>${PROPS.mug[0]}${loop('transform', sip, 4)}</g>`]
+    const mug = paint(paint(paint(PROPS.mug[0], '#b0aea5', 'mg'), '#000', 'e'), '#fff', 'mh')
+    return [`<g>${mug}${loop('transform', sip, 4)}</g>`]
   }
   return []
 }
@@ -125,10 +156,10 @@ const layersOf = (card: StripCard, symbols: Map<string, string>) => {
       at += t
       return start
     })
-    const [body, shade] = colorsOf(card.model)
+    const palette = paletteOf(card.model)
     const layers = [...new Set(steps.map(([f]) => f))].map(frame => {
-      const id = frame + body.slice(1)
-      symbols.set(id, `<g id="${id}">${SPRITES[frame].replaceAll('{B}', body).replaceAll('{S}', shade)}</g>`)
+      const id = `${frame}-${palette}`
+      symbols.set(id, `<g id="${id}">${paint(paint(SPRITES[frame], '#000', 'e'), '{B}', `b-${palette}`)}</g>`)
       const values = steps.map(([f]) => (f === frame ? 1 : 0)).join(';')
       return `<use href="#${id}" opacity="${frame === steps[0]![0] ? 1 : 0}"><animate attributeName="opacity" calcMode="discrete" values="${values}" keyTimes="${starts.join(';')}" dur="${total.toFixed(2)}s" repeatCount="indefinite"/></use>`
     })
@@ -171,6 +202,6 @@ export const stripSvg = (cards: readonly StripCard[], width: number, nowMs: numb
 
   return {
     isRolling,
-    source: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}" viewBox="0 0 ${width} ${HEIGHT}"><style>@keyframes r{to{transform:translateX(-${x}px)}}.r{animation:r ${seconds.toFixed(2)}s steps(${steps}) infinite;animation-delay:-${((nowMs / 1000) % seconds).toFixed(2)}s}.k{fill:none;stroke:#7d7b74}text{font:9.1px system-ui,sans-serif;fill:#3f3e3a}@media (prefers-color-scheme:dark){.k{stroke:#8f8d86}text{fill:#d6d4cc}}</style><defs>${[...symbols.values()].join('')}</defs>${rolling}</svg>`,
+    source: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}" viewBox="0 0 ${width} ${HEIGHT}"><style>@keyframes r{to{transform:translateX(-${x}px)}}.r{animation:r ${seconds.toFixed(2)}s steps(${steps}) infinite;animation-delay:-${((nowMs / 1000) % seconds).toFixed(2)}s}.k{fill:none;stroke:${INK.light.k}}text{font:9.1px system-ui,sans-serif;fill:${INK.light.text}}${rules('light')}@media (prefers-color-scheme:dark){.k{stroke:${INK.dark.k}}text{fill:${INK.dark.text}}${rules('dark')}}</style><defs>${[...symbols.values()].join('')}</defs>${rolling}</svg>`,
   }
 }

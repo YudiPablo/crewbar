@@ -1,15 +1,24 @@
 # crewbar: live status bar for Claude Code subagents
 
-When Claude Code runs several subagents in parallel, it is hard to tell what each one is doing, so crewbar shows every agent in a live status bar above the prompt, with an animated pixel character per agent.
+When Claude Code runs subagents, it is hard to tell what each one is doing, so crewbar shows every running agent in a live status bar above the prompt, with an animated pixel character per agent.
 
 ![Two Claude Code agents in the crewbar, one editing code and one searching the web](docs/two-agents.gif)
 
-crewbar is a Claude Code mod (a plugin with hooks) that draws one card per parallel agent: a pixel character, the agent's task and what it is doing now. The color shows the model each agent runs on, and the pose shows its activity, so you can follow parallel agent work at a glance. The gif above is a simulation made with the mod's own renderer.
+crewbar is a Claude Code mod (a plugin with hooks) that draws one card per running agent: a pixel character, the agent's task and what it is doing now. The color shows the model each agent runs on, and the pose shows its activity, so you can follow agent work at a glance. The gif above is a simulation made with the mod's own renderer.
 
 ## Requirements
 
-- Claude Code **2.1.357** (`claude --version`). This is the version the mod was tested with.
-- The Claude Code desktop app shows the animated bar. The terminal shows a plain text list instead.
+- **Claude Code with mod support.** Terminal: **v2.1.287** or later (`claude --version`). Desktop app, Code tab: **v2.1.286** or later (`/status` in a local session shows the version; the app bundles its own Claude Code). Tested with **v2.1.357** on Windows 11.
+- **No setting or flag to turn on.** Mods are on by default. After installing, check in `/plugin` that crewbar is enabled.
+- **Where the bar shows:**
+  - **Desktop app, Code tab, local session:** the animated pixel bar above the prompt. Not in WSL or SSH sessions, where mods do not run. Tested on Windows.
+  - **Terminal (`claude`, including an editor's integrated terminal):** a plain text list above the prompt, not the animated bar. Tested on Windows.
+  - **VS Code extension, chat panel:** the mod runs, with extension v2.1.299 or later (v2.1.304 or later where feature flags are not fetched, such as Amazon Bedrock). Not tested.
+  - **`claude -p`, Agent SDK, cloud sessions:** no bar is drawn. Cloud sessions do not always load mods. Not tested.
+- **What turns it off:** `"disableAllHooks": true` in settings, `--safe-mode`, `--bare`, or an organization's `allowManagedModsOnly` policy.
+- **Install source:** `/plugin marketplace add YudiPablo/crewbar` makes Claude Code clone this GitHub repository, so the repository must be reachable from your machine. The Claude Code docs do not name a separate git install; this was not checked on a machine without git.
+- **Operating system:** the Claude Code docs name no operating system limit for mods. Tested on Windows 11 only; macOS and Linux are not tested.
+- **No extra dependencies:** no npm packages and no build step in this repository. The hooks module is TypeScript (`crewbar/hooks/register.tsx`) and imports only `claude-code`, which Claude Code provides. `claude plugin validate .` passes.
 
 ## Install
 
@@ -31,11 +40,11 @@ Restart Claude Code afterwards.
 
 ## More demos
 
-### Many agents: the bar scrolls
+### Many agents: the row scrolls
 
-When the cards do not fit, the bar slides sideways so every agent stays visible. The simulation shows five agents in one row.
+Every running agent gets a card, with no limit on how many. When the cards do not fit, the row slides sideways so each one can be reached. The simulation shows five agents in one row.
 
-![crewbar scrolling through five parallel agents](docs/scrolling.gif)
+![crewbar scrolling through five agents](docs/scrolling.gif)
 
 ## Colors
 
@@ -71,15 +80,15 @@ The pose tells you what the agent is doing right now. It follows the activity, n
 
 ## Limits
 
-- The bar appears only for parallel work: at least two cards, one of them a subagent. A single agent running alone shows nothing.
-- Up to eight subagent cards are drawn. When more agents run, the last card reads "+N more" with the number not shown.
+- The bar shows while a turn runs: the main agent, and every subagent still running. Between turns it is empty.
+- Every running agent gets a card. On the desktop app the row scrolls sideways; in the terminal the text list grows by one line per agent.
 - The terminal shows a plain text list, not the animated pixel bar.
-- Text colors follow the system light or dark setting, which may not match the app's own theme.
-- The bar shows what each agent is doing now. It does not show a percentage of completion.
+- The card outline and text switch between a light-background and a dark-background palette with the system setting (`prefers-color-scheme`). The desktop app's own theme may differ from the system setting.
+- The bar is a status bar: it shows what each agent is doing now, its activity. It does not show how far an agent has got, a percentage, or when it will finish.
 
 ## Troubleshooting
 
-- **No bar appears:** check that you are in the desktop app, that the mod is installed, and that at least one subagent is running next to the main agent. Restart Claude Code after installing.
+- **No bar appears:** check that you are in the desktop app's Code tab (local session) or the terminal, that crewbar is enabled in `/plugin`, and that a turn is running. Restart Claude Code after installing.
 - **Something looks wrong:** start Claude Code with `claude --debug`. A failed bar update is logged as `crewbar: bar update failed`. It never blocks, repeats or changes a tool call or a spawn.
 
 ## Development

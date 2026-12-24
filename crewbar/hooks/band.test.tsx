@@ -6,7 +6,7 @@ const BAND = {
   props: { hasSurvey: false, bodyColumns: 80 },
 } as const
 
-test('bars show only once an agent works in parallel', async ($, on) => {
+test('the bar shows for any card, the main agent alone included', async ($, on) => {
   on('ui.render', ($, e) => {
     const { Box } = $.ui.resolve(e)
     return <Box />
@@ -16,7 +16,7 @@ test('bars show only once an agent works in parallel', async ($, on) => {
   await $.tool.call({ tool: 'Bash', command: 'ls' })
 
   const alone = await $.ui.mount({ ...BAND, surface: 'desktop' } as never)
-  expect(await alone.find({ type: 'Svg' })).toBeUndefined()
+  expect(await alone.find({ type: 'Svg' })).toBeDefined()
   await alone.unmount()
   await $.tool.call({ tool: 'Bash', command: 'ls', agentId: 'a1' } as never)
 
@@ -27,6 +27,20 @@ test('bars show only once an agent works in parallel', async ($, on) => {
   const desktop = await $.ui.mount({ ...BAND, surface: 'desktop' } as never)
   expect(await desktop.find({ type: 'Svg' })).toBeDefined()
   await desktop.unmount()
+})
+
+test('the bar stays hidden while a survey holds the band', async ($, on) => {
+  on('ui.render', ($, e) => {
+    const { Box } = $.ui.resolve(e)
+    return <Box />
+  })
+  on('tool.call', () => ({ result: {} }))
+  on('clock.now', () => ({ value: 1000 }))
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+
+  const survey = await $.ui.mount({ ...BAND, props: { ...BAND.props, hasSurvey: true }, surface: 'desktop' } as never)
+  expect(await survey.find({ type: 'Svg' })).toBeUndefined()
+  await survey.unmount()
 })
 
 test('coffee shows for code files only', async ($, on) => {
@@ -63,15 +77,22 @@ test('a label keeps no control characters and cuts no surrogate pair', async ($,
   expect(svg).toContain('🙂')
 })
 
-test('agents past the shown ones are counted, not silently dropped', async ($, on) => {
+test('every running agent gets a card, past eight too', async ($, on) => {
   on('tool.call', () => ({ result: {} }))
   on('clock.now', () => ({ value: 1000 }))
   for (let i = 1; i <= 10; i++) {
     await $.tool.call({ tool: 'Bash', command: 'ls', agentId: `a${i}` } as never)
   }
+  const desktop = await $.ui.mount({ ...BAND, surface: 'desktop' } as never)
+  const svg = JSON.stringify(await desktop.find({ type: 'Svg' }))
+  await desktop.unmount()
+
+  // The row may loop sideways, so each card can appear twice; none is left out and none is a "more" card.
+  expect(svg.split('<text').length - 1).toBeGreaterThanOrEqual(10)
+  expect(svg).not.toContain('more')
+
   const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' } as never)
-  // Ten agents: seven drawn and one card for the other three.
-  expect((await terminal.find({ type: 'Text', text: /more/ }))?.text).toContain('+3 more')
+  expect(await terminal.find({ type: 'Text', text: /more/ })).toBeUndefined()
   await terminal.unmount()
 })
 

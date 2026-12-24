@@ -7,11 +7,6 @@ import { CODE, EDITS, clean, pathOf, poseOf, stripSvg, type Variant } from './cl
 const cards = atom({ plugin: 'crewbar', key: 'cards' } as const, [] as Card[])
 
 const MAIN = 'main'
-// Subagent cards kept in state, the newest; the rest give way, so a run that never ends its agents stays bounded.
-const MAX_STORED = 64
-// Subagent cards drawn at once. Past this, the last card says how many more agents are running.
-const MAX_SHOWN = 8
-const MORE = '__more__'
 // Thinking longer than this, in characters, counts as thinking hard.
 const LONG_THOUGHT = 600
 
@@ -51,28 +46,7 @@ const put = (list: Card[], id: string, label: string, variant: Variant, model?: 
 const withModel = (list: Card[], id: string, model: string): Card[] =>
   list.some(c => c.id === id)
     ? list.map(c => (c.id === id ? { ...c, model } : c))
-    : cap(put(list, id, 'Thinking', 'look', model))
-
-// Keeps main and the newest subagents, up to MAX_STORED.
-const cap = (list: Card[]): Card[] => {
-  const agents = list.filter(c => c.id !== MAIN)
-  return [...list.filter(c => c.id === MAIN), ...agents.slice(-MAX_STORED)]
-}
-
-// What the bar draws: main and up to MAX_SHOWN subagents. Past that, the last subagent slot counts the rest.
-const showing = (list: Card[]): Card[] => {
-  const agents = list.filter(c => c.id !== MAIN)
-  if (agents.length <= MAX_SHOWN) return list
-
-  const more: Card = {
-    id: MORE,
-    label: `+${agents.length - (MAX_SHOWN - 1)} more`,
-    model: '',
-    variant: 'look',
-    seed: MORE,
-  }
-  return [...list.filter(c => c.id === MAIN), ...agents.slice(-(MAX_SHOWN - 1)), more]
-}
+    : put(list, id, 'Thinking', 'look', model)
 
 type Log = { ui: { log: (text: string, options?: { to?: string }) => unknown } }
 
@@ -93,7 +67,7 @@ export const register: Register = on => {
       const model = e.agentId === undefined ? await $.session.model() : undefined
       await update($, cards, list => {
         const name = nameOf(list, id)
-        return cap(put(list, id, name ?? 'Thinking', 'look', model))
+        return put(list, id, name ?? 'Thinking', 'look', model)
       })
     })
 
@@ -107,7 +81,7 @@ export const register: Register = on => {
       if (spawned.agentId !== undefined) {
         const id = spawned.agentId
         const variant: Variant = /^(plan|planner|planning)$/i.test(e.subagentType) ? 'sparkle' : 'look'
-        await update($, cards, list => cap(put(list, id, e.description, variant, spawned.model, e.description)))
+        await update($, cards, list => put(list, id, e.description, variant, spawned.model, e.description))
       }
     })
 
@@ -121,7 +95,7 @@ export const register: Register = on => {
         const path = pathOf(e)
         // Editing something that is not code is not called coding.
         const action = EDITS.test(e.tool) && !CODE.test(path) ? 'Editing file' : labelOf(e.tool)
-        return cap(put(list, id, labelWith(nameOf(list, id), action), poseOf(e.tool, path)))
+        return put(list, id, labelWith(nameOf(list, id), action), poseOf(e.tool, path))
       }),
     )
 
@@ -133,7 +107,7 @@ export const register: Register = on => {
         update($, cards, list => {
           const name = nameOf(list, id)
           const problem = name === undefined ? 'Attention: failed' : `${name}: attention`
-          return cap(put(list, id, problem, 'alert'))
+          return put(list, id, problem, 'alert')
         }),
       )
     }
@@ -162,7 +136,7 @@ export const register: Register = on => {
           update($, cards, list =>
             list.some(c => c.id === id && c.variant === 'alert')
               ? list
-              : cap(put(list, id, labelWith(nameOf(list, id), action), pose)),
+              : put(list, id, labelWith(nameOf(list, id), action), pose),
           ),
         )
       }
@@ -179,14 +153,12 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const all = await read($, cards)
+    const list = await read($, cards)
 
-    // Only for parallel work: more than one card, at least one of them an agent's.
-    if (e.props.hasSurvey || all.length < 2 || all.every(c => c.id === MAIN)) {
+    // Any card shows the bar, the main agent's included; a survey holds the band, so it yields.
+    if (e.props.hasSurvey || list.length === 0) {
       return next(e)
     }
-
-    const list = showing(all)
     const table = $.ui.resolve(e)
     const { Box, Text } = table
 
