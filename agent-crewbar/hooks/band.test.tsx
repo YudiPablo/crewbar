@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 const BAND = {
-  plugin: 'crewbar',
+  plugin: 'agent-crewbar',
   component: 'AbovePrompt',
   props: { hasSurvey: false, bodyColumns: 80 },
 } as const

@@ -10,6 +10,6 @@ export type Card = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'crewbar': { cards: Card[] }
+    'agent-crewbar': { cards: Card[] }
   }
 }

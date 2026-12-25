@@ -1,8 +1,8 @@
 {
-  "name": "crewbar",
+  "name": "agent-crewbar",
   "description": "See your agents work: a live status bar for Claude Code subagents",
   "owner": { "name": "YudiPablo" },
   "plugins": [
-    { "name": "crewbar", "source": "./crewbar", "description": "A live status bar above the prompt that shows what every running Claude Code agent is doing, one animated pixel character per agent" }
+    { "name": "agent-crewbar", "source": "./agent-crewbar", "description": "A live status bar above the prompt that shows what every running Claude Code agent is doing, one animated pixel character per agent" }
   ]
 }

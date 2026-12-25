@@ -4,11 +4,11 @@ This file covers the material in the repository that is not code.
 
 ## Character art, demo gifs and video
 
-The pixel character art (`crewbar/hooks/sprites.ts`) and the demo gifs and video in `docs/` are **not** covered by the MIT license in [LICENSE](LICENSE). No other license is granted for them.
+The pixel character art (`agent-crewbar/hooks/sprites.ts`) and the demo gifs and video in `docs/` are **not** covered by the MIT license in [LICENSE](LICENSE). No other license is granted for them.
 
 ## Unofficial project
 
-crewbar is an unofficial project. It is not affiliated with, sponsored by or endorsed by Anthropic.
+agent-crewbar is an unofficial project. It is not affiliated with, sponsored by or endorsed by Anthropic.
 
 ## Names
 

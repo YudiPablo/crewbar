@@ -4,7 +4,7 @@ import type { Register } from 'claude-code'
 import type { Card } from '../types'
 import { CODE, EDITS, clean, pathOf, poseOf, stripSvg, type Variant } from './clawd.ts'
 
-const cards = atom({ plugin: 'crewbar', key: 'cards' } as const, [] as Card[])
+const cards = atom({ plugin: 'agent-crewbar', key: 'cards' } as const, [] as Card[])
 
 const MAIN = 'main'
 // Thinking longer than this, in characters, counts as thinking hard.
@@ -56,7 +56,7 @@ const bar = async ($: Log, work: () => unknown): Promise<void> => {
   try {
     await work()
   } catch (err) {
-    $.ui.log(`crewbar: bar update failed: ${err instanceof Error ? err.message : String(err)}`, { to: 'debug' })
+    $.ui.log(`agent-crewbar: bar update failed: ${err instanceof Error ? err.message : String(err)}`, { to: 'debug' })
   }
 }
 
